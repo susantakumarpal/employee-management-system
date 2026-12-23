@@ -11,7 +11,7 @@ $('employee-form').addEventListener('submit', event => {
  const record = Object.fromEntries(['name','email','department','role'].map(k => [k,$(k).value.trim()]));
  if (Object.values(record).some(v => !v)) { $('message').textContent = 'Complete every field.'; return; }
  if (employees.some(e => e.email.toLowerCase() === record.email.toLowerCase() && e.id !== editing)) { $('message').textContent = 'Email already exists.'; return; }
- if (persist([...employees,{...record,id:globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`}])) { resetForm(); $('message').textContent = 'Employee registered.'; render(); }
+ if (persist(editing ? employees.map(e => e.id === editing ? {...e,...record} : e) : [...employees,{...record,id:globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`}])) { const updated = Boolean(editing); resetForm(); $('message').textContent = updated ? 'Employee updated.' : 'Employee registered.'; render(); }
 });
 function render() {
  $('total').textContent = employees.length;
@@ -22,8 +22,10 @@ function render() {
  for (const e of visible) {
   const tr = document.createElement('tr');
   for (const k of ['name','email','department','role']) { const td = document.createElement('td'); td.textContent = e[k]; tr.append(td); }
-  const actions = document.createElement('td'); tr.append(actions); $('rows').append(tr);
+  const actions = document.createElement('td'); const edit = document.createElement('button'); edit.textContent = 'Edit'; edit.addEventListener('click', () => { editing = e.id; for (const k of ['name','email','department','role']) $(k).value = e[k]; $('form-title').textContent = 'Edit employee'; $('save').textContent = 'Save changes'; $('cancel').hidden = false; $('name').focus(); }); actions.append(edit); tr.append(actions); $('rows').append(tr);
  }
  $('empty').hidden = visible.length > 0;
 }
 $('search').addEventListener('input',render); $('filter').addEventListener('change',render); render();
+
+$('cancel').addEventListener('click',resetForm);
