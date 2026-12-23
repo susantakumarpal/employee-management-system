@@ -13,4 +13,17 @@ $('employee-form').addEventListener('submit', event => {
  if (employees.some(e => e.email.toLowerCase() === record.email.toLowerCase() && e.id !== editing)) { $('message').textContent = 'Email already exists.'; return; }
  if (persist([...employees,{...record,id:globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`}])) { resetForm(); $('message').textContent = 'Employee registered.'; render(); }
 });
-function render() {}
+function render() {
+ $('total').textContent = employees.length;
+ $('departments').textContent = new Set(employees.map(e => e.department)).size;
+ const query = $('search').value.trim().toLowerCase(), dept = $('filter').value;
+ const visible = employees.filter(e => (!dept || e.department === dept) && [e.name,e.email,e.role].some(v => v.toLowerCase().includes(query)));
+ $('rows').replaceChildren();
+ for (const e of visible) {
+  const tr = document.createElement('tr');
+  for (const k of ['name','email','department','role']) { const td = document.createElement('td'); td.textContent = e[k]; tr.append(td); }
+  const actions = document.createElement('td'); tr.append(actions); $('rows').append(tr);
+ }
+ $('empty').hidden = visible.length > 0;
+}
+$('search').addEventListener('input',render); $('filter').addEventListener('change',render); render();
