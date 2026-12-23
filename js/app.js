@@ -22,7 +22,7 @@ function render() {
  for (const e of visible) {
   const tr = document.createElement('tr');
   for (const k of ['name','email','department','role']) { const td = document.createElement('td'); td.textContent = e[k]; tr.append(td); }
-  const actions = document.createElement('td'); const edit = document.createElement('button'); edit.textContent = 'Edit'; edit.addEventListener('click', () => { editing = e.id; for (const k of ['name','email','department','role']) $(k).value = e[k]; $('form-title').textContent = 'Edit employee'; $('save').textContent = 'Save changes'; $('cancel').hidden = false; $('name').focus(); }); actions.append(edit); tr.append(actions); $('rows').append(tr);
+  const actions = document.createElement('td'); const edit = document.createElement('button'); edit.textContent = 'Edit'; edit.addEventListener('click', () => { editing = e.id; for (const k of ['name','email','department','role']) $(k).value = e[k]; $('form-title').textContent = 'Edit employee'; $('save').textContent = 'Save changes'; $('cancel').hidden = false; $('name').focus(); }); actions.append(edit); const del = document.createElement('button'); del.textContent = 'Delete'; del.className = 'danger'; del.addEventListener('click', () => { if (!confirm(`Delete ${e.name}?`)) return; if (persist(employees.filter(item => item.id !== e.id))) { if (editing === e.id) resetForm(); $('message').textContent = 'Employee deleted.'; render(); } }); actions.append(del); tr.append(actions); $('rows').append(tr);
  }
  $('empty').hidden = visible.length > 0;
 }
